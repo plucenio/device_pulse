@@ -1,96 +1,59 @@
-import 'package:device_pulse/features/telemetry/domain/usecases/get_current_device_info_usecase.dart';
-import 'package:flutter/services.dart';
+import 'package:device_pulse/features/telemetry/presentation/bloc/device_info_bloc.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:material_ui/material_ui.dart';
 
-class DeviceInfoPage extends StatefulWidget {
-  final GetCurrentDeviceInfoUseCase usecase;
-
-  const DeviceInfoPage({
-    super.key,
-    required this.usecase,
-  });
-
-  @override
-  State<DeviceInfoPage> createState() => _DeviceInfoPageState();
-}
-
-class _DeviceInfoPageState extends State<DeviceInfoPage> {
-
-  Map<String, dynamic>? _deviceInfo;
-  String? _errorMessage;
-  bool _isLoading = false;
-
-  Future<void> _loadDeviceInfo() async {
-    setState(() {
-      _isLoading = true;
-      _errorMessage = null;
-    });
-
-    try {
-      final info = await widget.usecase.call();
-      setState(() {
-        _deviceInfo = info;
-      });
-    } on PlatformException catch (e) {
-      setState(() {
-        _errorMessage = 'Erro nativo (${e.code}): ${e.message}';
-      });
-    } catch (e) {
-      setState(() {
-        _errorMessage = 'Erro inesperado: $e';
-      });
-    } finally {
-      setState(() {
-        _isLoading = false;
-      });
-    }
-  }
-
-  @override
-  void initState() {
-    super.initState();
-    _loadDeviceInfo();
-  }
+class DeviceInfoPage extends StatelessWidget {
+  const DeviceInfoPage({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(
-        title: const Text('DevicePulse'),
-      ),
-      body: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: _buildBody(),
-        ),
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        onPressed: _isLoading ? null : _loadDeviceInfo,
-        icon: const Icon(Icons.refresh),
-        label: const Text('Atualizar'),
-      ),
+    return BlocBuilder<DeviceInfoBloc, DeviceInfoState>(
+      builder: (context, state) {
+        return Scaffold(
+          appBar: AppBar(
+            title: const Text('DevicePulse'),
+          ),
+          body: Center(
+            child: Padding(
+              padding: const EdgeInsets.all(24),
+              child: switch (state) {
+                DeviceInfoInitial() =>
+                  const Text('Nenhum dado disponível.'),
+                DeviceInfoLoading() => const CircularProgressIndicator(),
+                DeviceInfoFailure(:final message) => Text(
+                    message,
+                    textAlign: TextAlign.center,
+                    style:
+                        TextStyle(color: Theme.of(context).colorScheme.error),
+                  ),
+                DeviceInfoLoaded() => _DeviceInfoCard(state),
+              },
+            ),
+          ),
+          floatingActionButton: FloatingActionButton.extended(
+            onPressed: state is DeviceInfoLoading
+                ? null
+                : () => context
+                    .read<DeviceInfoBloc>()
+                    .add(const DeviceInfoRequested()),
+            icon: const Icon(Icons.refresh),
+            label: const Text('Atualizar'),
+          ),
+        );
+      },
     );
   }
+}
 
-  Widget _buildBody() {
-    if (_isLoading) {
-      return const CircularProgressIndicator();
-    }
+class _DeviceInfoCard extends StatelessWidget {
+  final DeviceInfoLoaded state;
 
-    if (_errorMessage != null) {
-      return Text(
-        _errorMessage!,
-        textAlign: TextAlign.center,
-        style: TextStyle(color: Theme.of(context).colorScheme.error),
-      );
-    }
+  const _DeviceInfoCard(this.state);
 
-    if (_deviceInfo == null) {
-      return const Text('Nenhum dado disponível.');
-    }
-
-    final battery = _deviceInfo!['batteryLevel'];
-    final model = _deviceInfo!['deviceModel'];
+  @override
+  Widget build(BuildContext context) {
+    final battery = state.batteryLevel;
+    final textStyle = Theme.of(context).textTheme.titleMedium;
 
     return Card(
       child: Padding(
@@ -103,10 +66,7 @@ class _DeviceInfoPageState extends State<DeviceInfoPage> {
               children: [
                 const Icon(Icons.phone_android),
                 const SizedBox(width: 8),
-                Text(
-                  'Modelo: $model',
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
+                Text('Modelo: ${state.deviceModel}', style: textStyle),
               ],
             ),
             const SizedBox(height: 12),
@@ -118,7 +78,7 @@ class _DeviceInfoPageState extends State<DeviceInfoPage> {
                   battery == -1
                       ? 'Bateria: indisponível (simulador)'
                       : 'Bateria: $battery%',
-                  style: Theme.of(context).textTheme.titleMedium,
+                  style: textStyle,
                 ),
               ],
             ),
