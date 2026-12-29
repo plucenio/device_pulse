@@ -1,16 +1,12 @@
+import 'package:device_pulse/features/telemetry/domain/repositories/itelemetry_repository.dart';
+import 'package:flutter_modular/flutter_modular.dart';
+
 class GetCurrentDeviceInfoUseCase {
 
   const GetCurrentDeviceInfoUseCase();
 
   Future<Map<String, dynamic>> call() { 
-    //return repository.getDeviceInfo();
-    return Future.value(
-      {
-        'deviceName': 'Pixel 4',
-        'deviceModel': 'Pixel 4',
-        'osVersion': 'Android 11',
-        'appVersion': '1.0.0',
-      }
-    );
+    final repository = inject<ITelemetryRepository>();
+    return repository.getDeviceInfo();
   }
 }
