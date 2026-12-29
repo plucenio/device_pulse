@@ -1,19 +1,19 @@
 import 'package:flutter/services.dart';
 
-abstract class DeviceNativeDataSource {
-  Future getDeviceInfo();
+abstract class IDeviceNativeDataSource {
+  Future<Map<String, dynamic>> getDeviceInfo();
 }
 
-class DeviceNativeDataSourceImpl implements DeviceNativeDataSource {
+class DeviceNativeDataSource implements IDeviceNativeDataSource {
   final MethodChannel methodChannel;
 
-  DeviceNativeDataSourceImpl({
+  DeviceNativeDataSource({
     MethodChannel? methodChannel,
   }) : methodChannel =
             methodChannel ?? const MethodChannel('com.devicepulse/device_info');
 
   @override
-  Future getDeviceInfo() async {
+  Future<Map<String, dynamic>> getDeviceInfo() async {
     try {
       final result =
           await methodChannel.invokeMapMethod<String, dynamic>('getDeviceInfo');

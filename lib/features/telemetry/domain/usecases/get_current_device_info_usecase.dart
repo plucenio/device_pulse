@@ -1,12 +1,16 @@
-import '../entities/device_reading.dart';
-import '../repositories/telemetry_repository.dart';
-
 class GetCurrentDeviceInfoUseCase {
-  final TelemetryRepository repository;
 
-  const GetCurrentDeviceInfoUseCase(this.repository);
+  const GetCurrentDeviceInfoUseCase();
 
-  Future<DeviceReading> call() {
-    return repository.getCurrentDeviceInfo();
+  Future<Map<String, dynamic>> call() { 
+    //return repository.getDeviceInfo();
+    return Future.value(
+      {
+        'deviceName': 'Pixel 4',
+        'deviceModel': 'Pixel 4',
+        'osVersion': 'Android 11',
+        'appVersion': '1.0.0',
+      }
+    );
   }
 }
