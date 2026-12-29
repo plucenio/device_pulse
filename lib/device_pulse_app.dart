@@ -1,6 +1,5 @@
-import 'package:device_pulse/features/telemetry/domain/usecases/get_current_device_info_usecase.dart';
-import 'package:device_pulse/features/telemetry/presentation/pages/device_info_page.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_modular/flutter_modular.dart';
 import 'package:material_ui/material_ui.dart';
 
 class DevicePulseApp extends StatelessWidget {
@@ -9,15 +8,13 @@ class DevicePulseApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return BlocProvider(create: (_) => ThemeCubit(), 
-      child: MaterialApp(
-      title: 'DevicePulse',
-      theme: ThemeData(
-        colorSchemeSeed: Colors.indigo,
-        useMaterial3: true,
-      ),
-        home: DeviceInfoPage(
-          usecase: GetCurrentDeviceInfoUseCase(),
+      child: MaterialApp.router(
+        title: 'DevicePulse',
+        theme: ThemeData(
+          colorSchemeSeed: Colors.indigo,
+          useMaterial3: true,
         ),
+        routerConfig: ModularApp.routerConfigOf(context),
       ),
     );
   }

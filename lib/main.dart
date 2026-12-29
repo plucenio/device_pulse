@@ -1,12 +1,13 @@
 import 'package:device_pulse/app_module.dart';
 import 'package:device_pulse/device_pulse_app.dart';
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 
 void main() {
   Bloc.observer = const AppBlocObserver();
-  ModularApp(module: AppModule(), child: const DevicePulseApp());
+  runApp(ModularApp(module: AppModule(), child: const DevicePulseApp()));
 }
 
 /// {@template app_bloc_observer}
