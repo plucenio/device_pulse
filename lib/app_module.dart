@@ -2,7 +2,7 @@ import 'package:device_pulse/features/telemetry/data/datasources/device_native_d
 import 'package:device_pulse/features/telemetry/data/repositories/telemetry_repository.dart';
 import 'package:device_pulse/features/telemetry/domain/repositories/itelemetry_repository.dart';
 import 'package:device_pulse/features/telemetry/domain/usecases/get_current_device_info_usecase.dart';
-import 'package:device_pulse/features/telemetry/presentation/pages/device_pulse_app.dart';
+import 'package:device_pulse/device_pulse_app.dart';
 import 'package:flutter_modular/flutter_modular.dart';
 
 class AppModule extends Module {
