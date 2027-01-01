@@ -1,4 +1,4 @@
-O servidor MCP configurado aqui (`flutter_dart-mcp-server`) expõe **14 ferramentas** com os seguintes comandos:
+**14 ferramentas** com os seguintes comandos:
 
 ### 1. Análise de Código e LSP
 - **`analyze_files`**: Analisa arquivos específicos ou o projeto inteiro em busca de erros e avisos (aceita `applyFixes: true` para aplicar correções rápidas).
